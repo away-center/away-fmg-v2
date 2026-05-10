@@ -19,7 +19,7 @@ import {
 } from "recharts";
 import type { Deal, FinancialModel, ScenarioSet, Recommendation } from "@/types";
 import { DEAL_TYPE_LABELS } from "@/types";
-import { getDeal, upsertDeal } from "@/lib/storage";
+import { getDealAsync, upsertDealAsync } from "@/lib/actions";
 import {
   buildFinancialModel,
   generateScenarioSet,
@@ -54,13 +54,14 @@ export default function DealPage() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const d = getDeal(id);
-    if (!d) {
+    getDealAsync(id).then((d) => {
+      if (!d) {
+        setLoaded(true);
+        return;
+      }
+      setDeal(d);
       setLoaded(true);
-      return;
-    }
-    setDeal(d);
-    setLoaded(true);
+    });
   }, [id]);
 
   const model = useMemo<FinancialModel | null>(
@@ -84,7 +85,7 @@ export default function DealPage() {
   useEffect(() => {
     if (deal && recommendation && deal.decision !== recommendation.overallDecision) {
       const updated: Deal = { ...deal, decision: recommendation.overallDecision };
-      upsertDeal(updated);
+      upsertDealAsync(updated);
     }
   }, [recommendation, deal]);
 
@@ -151,7 +152,7 @@ export default function DealPage() {
       {tab === "model" && <ModelTab model={model} />}
       {tab === "scenarios" && <ScenariosTab scenarios={scenarios} />}
       {tab === "sensitivity" && <SensitivityTab deal={deal} />}
-      {tab === "location" && <LocationTab deal={deal} onChange={() => { const d = getDeal(id); if (d) setDeal(d); }} />}
+      {tab === "location" && <LocationTab deal={deal} onChange={() => { getDealAsync(id).then((d) => { if (d) setDeal(d); }); }} />}
       {tab === "recommendation" && <RecommendationTab recommendation={recommendation} />}
       {tab === "memo" && <MemoTab deal={deal} model={model} memo={memo} scenarios={scenarios} />}
     </div>

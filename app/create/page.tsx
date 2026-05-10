@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Deal, DealType, City, Assumptions } from "@/types";
 import { DEAL_TYPE_LABELS } from "@/types";
 import { emptyDeal } from "@/lib/sampleData";
-import { upsertDeal } from "@/lib/storage";
+import { upsertDealAsync } from "@/lib/actions";
 import { sumOperatingCosts, formatINR } from "@/lib/calculations";
 import { Card, FormField, NumberInput, CurrencyInput, TextInput, Select, Toggle, Button, SectionTitle } from "@/components/ui";
 
@@ -57,14 +57,14 @@ export default function CreatePage() {
 
   const canSave = deal.name.trim().length >= 3 && deal.microMarket.trim() && deal.buildingName.trim();
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const finalDeal: Deal = {
       ...deal,
       dealType: deal.assumptions.dealStructure.dealType,
       status: "modeling",
       updatedAt: new Date().toISOString(),
     };
-    upsertDeal(finalDeal);
+    await upsertDealAsync(finalDeal);
     router.push(`/deals/${finalDeal.id}`);
   };
 

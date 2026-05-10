@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import type { Deal, Competitor, NearbyAmenity } from "@/types";
 import { Card, SectionTitle, Button, FormField, NumberInput, TextInput } from "@/components/ui";
-import { patchDeal } from "@/lib/storage";
+import { patchDealAsync } from "@/lib/actions";
 import { formatINR } from "@/lib/calculations";
 
 // Leaflet must be client-side only — Next SSR breaks on `window`
@@ -34,7 +34,7 @@ export default function LocationTab({ deal, onChange }: { deal: Deal; onChange: 
   const handlePinChange = (lat: number, lng: number) => {
     const newLoc = { lat, lng };
     setLoc(newLoc);
-    patchDeal(deal.id, { location: newLoc });
+    patchDealAsync(deal.id, { location: newLoc });
     onChange();
   };
 
@@ -76,7 +76,7 @@ export default function LocationTab({ deal, onChange }: { deal: Deal; onChange: 
       });
 
       setCompetitors(found);
-      patchDeal(deal.id, { competitors: found });
+      patchDealAsync(deal.id, { competitors: found });
       onChange();
     } catch (e: any) {
       setSearchError(e.message);
@@ -120,7 +120,7 @@ export default function LocationTab({ deal, onChange }: { deal: Deal; onChange: 
       }
       results.sort((a, b) => a.distanceMeters - b.distanceMeters);
       setAmenities(results);
-      patchDeal(deal.id, { amenities: results });
+      patchDealAsync(deal.id, { amenities: results });
       onChange();
     } catch (e: any) {
       setSearchError(e.message);
@@ -132,7 +132,7 @@ export default function LocationTab({ deal, onChange }: { deal: Deal; onChange: 
   const updateCompetitor = (placeId: string, patch: Partial<Competitor>) => {
     const next = competitors.map((c) => (c.placeId === placeId ? { ...c, ...patch, lastVerified: new Date().toISOString() } : c));
     setCompetitors(next);
-    patchDeal(deal.id, { competitors: next });
+    patchDealAsync(deal.id, { competitors: next });
     onChange();
   };
 

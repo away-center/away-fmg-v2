@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Deal } from "@/types";
 import { DEAL_TYPE_LABELS } from "@/types";
-import { loadDeals, saveDeals, deleteDeal, duplicateDeal } from "@/lib/storage";
+import { loadDealsAsync, saveDealsAsync, deleteDealAsync, duplicateDealAsync } from "@/lib/actions";
 import { SAMPLE_DEALS } from "@/lib/sampleData";
 import { buildFinancialModel, formatINR } from "@/lib/calculations";
 import { Card, DecisionBadge, Button, SectionTitle } from "@/components/ui";
@@ -15,27 +15,29 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    setDeals(loadDeals());
-    setLoaded(true);
+    loadDealsAsync().then((d) => {
+      setDeals(d);
+      setLoaded(true);
+    });
   }, []);
 
-  const refresh = () => setDeals(loadDeals());
+  const refresh = async () => setDeals(await loadDealsAsync());
 
-  const handleLoadSamples = () => {
-    const existing = loadDeals();
+  const handleLoadSamples = async () => {
+    const existing = await loadDealsAsync();
     const newOnes = SAMPLE_DEALS.filter((s) => !existing.some((e) => e.id === s.id));
-    saveDeals([...existing, ...newOnes]);
+    await saveDealsAsync([...existing, ...newOnes]);
     refresh();
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Delete this deal?")) return;
-    deleteDeal(id);
+    await deleteDealAsync(id);
     refresh();
   };
 
-  const handleDuplicate = (id: string) => {
-    duplicateDeal(id);
+  const handleDuplicate = async (id: string) => {
+    await duplicateDealAsync(id);
     refresh();
   };
 
